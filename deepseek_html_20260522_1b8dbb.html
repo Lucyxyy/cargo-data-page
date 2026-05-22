@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>航空货运 · 自助终端业务统计</title>
+    <!-- Tailwind CSS v3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 (免费图标库) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ===== 自定义样式：骨架屏、过渡、滚动条、暗黑模式等 ===== */
+        * {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f4f7fc;
+            color: #1f2937;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .dark body {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .dark .filter-bar,
+        .dark .stat-card,
+        .dark .tab-wrapper,
+        .dark .table-container {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .dark .filter-bar input,
+        .dark .filter-bar select {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+
+        .dark table th {
+            background: #1e293b;
+            color: #94a3b8;
+            border-bottom-color: #334155;
+        }
+
+        .dark table td {
+            border-bottom-color: #1e293b;
+            color: #e2e8f0;
+        }
+
+        .dark table tr:hover td {
+            background: #1e293b;
+        }
+
+        .dark .table-footer {
+            border-top-color: #334155;
+            color: #94a3b8;
+        }
+
+        .dark .tab-nav {
+            background: #1e293b;
+            border-bottom-color: #334155;
+        }
+
+        .dark .tab-nav .tab-btn {
+            color: #94a3b8;
+        }
+
+        .dark .tab-nav .tab-btn:hover {
+            color: #e2e8f0;
+            background: #0f172a;
+        }
+
+        .dark .tab-nav .tab-btn.active {
+            color: #60a5fa;
+            border-bottom-color: #60a5fa;
+        }
+
+        .dark .status-tag.green {
+            background: #065f46;
+            color: #6ee7b7;
+        }
+        .dark .status-tag.red {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+        .dark .status-tag.yellow {
+            background: #78350f;
+            color: #fcd34d;
+        }
+        .dark .status-tag.blue {
+            background: #1e3a5f;
+            color: #93c5fd;
+        }
+        .dark .status-tag.gray {
+            background: #1e293b;
+            color: #94a3b8;
+        }
+
+        .dark .badge {
+            background: #0f172a;
+            color: #94a3b8;
+        }
+        .dark .badge.green {
+            background: #065f46;
+            color: #6ee7b7;
+        }
+        .dark .badge.red {
+            background: #7f1d1d;
+            color: #fca5a5;
+        }
+        .dark .badge.blue {
+            background: #1e3a5f;
+            color: #93c5fd;
+        }
+        .dark .badge.yellow {
+            background: #78350f;
+            color: #fcd34d;
+        }
+
+        .dark .btn-export {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        .dark .btn-export:hover {
+            background: #1e293b;
+        }
+
+        .dark .pagination-btn {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+        .dark .pagination-btn:hover {
+            background: #1e293b;
+        }
+        .dark .pagination-btn.active {
+            background: #2563eb;
+            color: #fff;
+        }
+
+        .dark .empty-state {
+            color: #64748b;
+        }
+
+        .dark .toast {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+        .dark .toast.success {
+            border-left-color: #059669;
+        }
+        .dark .toast.error {
+            border-left-color: #dc2626;
+        }
+
+        /* ===== 基础组件 ===== */
+        .filter-bar {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 18px 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e9edf4;
+        }
+
+        .stat-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px 22px;
+            border: 1px solid #e9edf4;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+            border-color: #165DFF;
+        }
+
+        .stat-card .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0f172a;
+            transition: all 0.3s ease;
+        }
+
+        .dark .stat-card .stat-number {
+            color: #f1f5f9;
+        }
+
+        .stat-card .stat-label {
+            font-size: 14px;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .dark .stat-card .stat-label {
+            color: #94a3b8;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+            background: #eef2f6;
+            color: #334155;
+        }
+
+        .badge.green {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .badge.red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .badge.blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .badge.yellow {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+
+        .status-tag {
+            display: inline-block;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-tag.green {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .status-tag.red {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        .status-tag.yellow {
+            background: #fef9c3;
+            color: #854d0e;
+        }
+        .status-tag.blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .status-tag.gray {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        /* ===== 表格 & 标签页 ===== */
+        .tab-wrapper {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e9edf4;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .tab-nav {
+            display: flex;
+            border-bottom: 1px solid #e9edf4;
+            background: #fafcff;
+            padding: 0 8px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tab-nav .tab-btn {
+            padding: 14px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .tab-nav .tab-btn:hover {
+            color: #1e293b;
+            background: #f1f5f9;
+        }
+
+        .tab-nav .tab-btn.active {
+            color: #165DFF;
+            border-bottom-color: #165DFF;
+            background: transparent;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px 20px 24px;
+            overflow-x: auto;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 700px;
+        }
+
+        table th {
+            background: #f8fafc;
+            text-align: left;
+            padding: 12px 14px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 1px solid #e2e8f0;
+            white-space: nowrap;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            transition: background 0.15s;
+        }
+
+        table th:hover {
+            background: #f1f5f9;
+        }
+
+        table th .sort-icon {
+            margin-left: 4px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        table th.sorted .sort-icon {
+            color: #165DFF;
+        }
+
+        table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #1f2937;
+            transition: background 0.15s;
+        }
+
+        table tbody tr {
+            transition: background 0.15s;
+        }
+
+        table tbody tr:hover td {
+            background: #f8fafc;
+        }
+
+        table tbody tr.selected td {
+            background: #eff6ff;
+            border-bottom-color: #bfdbfe;
+        }
+
+        .dark table tbody tr.selected td {
+            background: #1e3a5f;
+            border-bottom-color: #1e40af;
+        }
+
+        table tbody tr:nth-child(even) td {
+            background: #fafcff;
+        }
+
+        .dark table tbody tr:nth-child(even) td {
+            background: #182235;
+        }
+
+        .dark table tbody tr:hover td {
+            background: #1e293b;
+        }
+
+        .table-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: #475569;
+            border-top: 1px solid #e9edf4;
+            padding-top: 16px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-footer .total strong {
+            color: #0f172a;
+        }
+        .dark .table-footer .total strong {
+            color: #f1f5f9;
+        }
+
+        /* ===== 分页 ===== */
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pagination-btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #1f2937;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+            min-width: 32px;
+            text-align: center;
+        }
+
+        .pagination-btn:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .pagination-btn.active {
+            background: #165DFF;
+            color: #fff;
+            border-color: #165DFF;
+        }
+
+        .pagination-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .dark .pagination-btn {
+            background: #0f172a;
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+        .dark .pagination-btn:hover {
+            background: #1e293b;
+        }
+        .dark .pagination-btn.active {
+            background: #2563eb;
+            color: #fff;
+            border-color: #2563eb;
+        }
+
+        /* ===== 骨架屏 ===== */
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        .dark .skeleton {
+            background: linear-gradient(90deg, #1e293b 25%, #0f172a 50%, #1e293b 75%);
+            background-size: 200% 100%;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .skeleton-card {
+            height: 80px;
+            border-radius: 12px;
+        }
+
+        .skeleton-row td {
+            padding: 8px 14px;
+        }
+        .skeleton-row .skeleton-cell {
+            height: 20px;
+            border-radius: 4px;
+            width: 80%;
+        }
+
+        /* ===== Toast ===== */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .toast {
+            padding: 14px 20px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid #e9edf4;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2937;
+            transform: translateX(120%);
+            animation: slideIn 0.35s ease forwards;
+            border-left: 4px solid #165DFF;
+        }
+
+        .toast.success {
+            border-left-color: #059669;
+        }
+        .toast.error {
+            border-left-color: #dc2626;
+        }
+
+        .toast .toast-icon {
+            font-size: 20px;
+        }
+        .toast.success .toast-icon {
+            color: #059669;
+        }
+        .toast.error .toast-icon {
+            color: #dc2626;
+        }
+
+        @keyframes slideIn {
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .toast.removing {
+            animation: slideOut 0.3s ease forwards;
+        }
+
+        @keyframes slideOut {
+            to {
+                transform: translateX(120%);
+                opacity: 0;
+            }
+        }
+
+        .dark .toast {
+            background: #1e293b;
+            color: #e2e8f0;
+            border-color: #334155;
+        }
+
+        /* ===== 空状态 ===== */
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            color: #94a3b8;
+        }
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* ===== 详情弹窗 ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.20);
+            animation: scaleIn 0.25s ease;
+        }
+
+        .dark .modal {
+            background: #1e293b;
+            color: #e2e8f0;
+        }
+
+        .modal h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #0f172a;
+        }
+        .dark .modal h3 {
+            color: #f1f5f9;
+        }
+
+        .modal .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+        .dark .modal .detail-row {
+            border-bottom-color: #334155;
+        }
+        .modal .detail-row .label {
+            color: #64748b;
+        }
+        .dark .modal .detail-row .label {
+            color: #94a3b8;
+        }
+        .modal .detail-row .value {
+            font-weight: 500;
+            color: #1f2937;
+        }
+        .dark .modal .detail-row .value {
+            color: #e2e8f0;
+        }
+
+        .modal .close-btn {
+            margin-top: 20px;
+            padding: 8px 24px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s;
+            color: #1f2937;
+        }
+        .modal .close-btn:hover {
+            background: #e2e8f0;
+        }
+        .dark .modal .close-btn {
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+        .dark .modal .close-btn:hover {
+            background: #1e293b;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ===== 暗黑模式切换按钮 ===== */
+        .theme-toggle {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 100;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 1px solid #e9edf4;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 20px;
+            color: #1f2937;
+            transition: all 0.25s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .dark .theme-toggle {
+            background: #1e293b;
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+
+        /* ===== 响应式 ===== */
+        @media (max-width: 1199px) {
+            .stats-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 767px) {
+            body {
+                padding: 12px;
+            }
+            .filter-bar {
+                flex-direction: column;
+                align-items: stretch;
+                padding: 16px;
+            }
+            .filter-bar .filter-group {
+                flex-wrap: wrap;
+            }
+            .filter-bar .btn-search {
+                margin-left: 0;
+                justify-content: center;
+            }
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+            .tab-nav .tab-btn {
+                padding: 10px 14px;
+                font-size: 13px;
+            }
+            .tab-content {
+                padding: 12px;
+            }
+            .table-footer {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .table-footer .pagination {
+                justify-content: center;
+            }
+            .modal {
+                padding: 20px;
+                margin: 10px;
+            }
+            .toast-container {
+                top: 12px;
+                right: 12px;
+                left: 12px;
+                max-width: 100%;
+            }
+        }
+
+        /* ===== 辅助 ===== */
+        .sortable {
+            cursor: pointer;
+        }
+        .sortable .sort-icon {
+            opacity: 0.4;
+        }
+        .sortable.sorted .sort-icon {
+            opacity: 1;
+            color: #165DFF;
+        }
+        .dark .sortable.sorted .sort-icon {
+            color: #60a5fa;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Toast 容器 ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===== 暗黑模式切换按钮 ===== -->
+    <button class="theme-toggle" id="themeToggle" aria-label="切换主题">
+        <i class="fas fa-moon" id="themeIcon"></i>
+    </button>
+
+    <!-- ===== 详情弹窗 ===== -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+            <h3 id="modalTitle"><i class="fas fa-info-circle text-blue-500 mr-2"></i>单据详情</h3>
+            <div id="modalBody"></div>
+            <button class="close-btn" onclick="closeModal()">关闭</button>
+        </div>
+    </div>
+
+    <!-- ===== 主容器 ===== -->
+    <div class="container mx-auto px-2 sm:px-4 py-4 sm:py-6 max-w-[1440px]">
+
+        <!-- ===== 页面标题 ===== -->
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+            <div class="flex items-center gap-3">
+                <i class="fas fa-terminal text-[#165DFF] text-2xl"></i>
+                <h1 class="text-xl sm:text-2xl font-bold text-[#0f172a] dark:text-[#f1f5f9]">自助终端业务统计</h1>
+                <span class="text-xs sm:text-sm text-gray-400 dark:text-gray-500 font-normal">航空货运 · 实时看板</span>
+            </div>
+            <div class="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400">
+                <i class="fas fa-sync-alt text-[#165DFF]"></i>
+                <span>数据更新于 <span id="updateTime">2026-05-22 14:30</span></span>
+            </div>
+        </div>
+
+        <!-- ===== 筛选区 ===== -->
+        <div class="filter-bar flex flex-wrap items-center gap-4 sm:gap-6 mb-6">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-4 flex-1 min-w-0">
+                <!-- 日期范围 -->
+                <div class="flex items-center gap-2 text-sm">
+                    <label class="text-gray-600 dark:text-gray-400 font-medium whitespace-nowrap"><i class="far fa-calendar-alt mr-1"></i>日期</label>
+                    <input type="date" id="startDate" value="2026-05-18" class="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-[#0f172a] text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-[#165DFF] focus:border-[#165DFF] outline-none transition w-36 sm:w-auto" />
+                    <span class="text-gray-400 dark:text-gray-500">至</span>
+                    <input type="date" id="endDate" value="2026-05-22" class="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-[#0f172a] text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-[#165DFF] focus:border-[#165DFF] outline-none transition w-36 sm:w-auto" />
+                </div>
+
+                <!-- 货站 -->
+                <div class="flex items-center gap-2 text-sm">
+                    <label class="text-gray-600 dark:text-gray-400 font-medium whitespace-nowrap"><i class="fas fa-map-marker-alt mr-1"></i>货站</label>
+                    <select id="station" class="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-[#0f172a] text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-[#165DFF] focus:border-[#165DFF] outline-none transition min-w-[120px]">
+                        <option value="全部">全部</option>
+                        <option value="国货航重庆货站">国货航重庆货站</option>
+                        <option value="国货航成都双流货站" selected>国货航成都双流货站</option>
+                        <option value="国货航杭州货站">国货航杭州货站</option>
+                        <option value="国货航北京货站">国货航北京货站</option>
+                        <option value="国货航成都天府货站">国货航成都天府货站</option>
+                        <option value="国货航天津货站">国货航天津货站</option>
+                    </select>
+                </div>
+
+                <!-- 进/出港 -->
+                <div class="flex items-center gap-2 text-sm">
+                    <label class="text-gray-600 dark:text-gray-400 font-medium whitespace-nowrap"><i class="fas fa-plane mr-1"></i>进/出港</label>
+                    <select id="direction" class="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-[#0f172a] text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-[#165DFF] focus:border-[#165DFF] outline-none transition min-w-[100px]">
+                        <option value="全部">全部</option>
+                        <option value="进港">进港</option>
+                        <option value="出港">出港</option>
+                    </select>
+                </div>
+
+                <!-- 月结/即付 -->
+                <div class="flex items-center gap-2 text-sm">
+                    <label class="text-gray-600 dark:text-gray-400 font-medium whitespace-nowrap"><i class="fas fa-hand-holding-usd mr-1"></i>结算</label>
+                    <select id="paymentType" class="px-3 py-2 border border-gray-200 dark:border-gray-600 rounded-lg text-sm bg-white dark:bg-[#0f172a] text-gray-800 dark:text-gray-200 focus:ring-2 focus:ring-[#165DFF] focus:border-[#165DFF] outline-none transition min-w-[100px]">
+                        <option value="全部">全部</option>
+                        <option value="月结">月结</option>
+                        <option value="即付">即付</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 查询按钮 -->
+            <button class="btn-search bg-[#165DFF] hover:bg-[#1445d0] text-white px-5 py-2 rounded-lg font-medium text-sm flex items-center gap-2 transition shadow-sm hover:shadow-md whitespace-nowrap" onclick="refreshData()">
+                <i class="fas fa-search"></i> 查询
+            </button>
+        </div>
+
+        <!-- ===== 统计卡片区 ===== -->
+        <div class="stats-row grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" id="statsRow">
+            <!-- 卡片1: 托书录入 -->
+            <div class="stat-card" data-tab="tab1" tabindex="0" role="button" aria-label="查看托书录入明细">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="stat-label"><i class="fas fa-file-alt text-[#165DFF] mr-2"></i>托书录入</span>
+                    <i class="fas fa-chevron-right text-gray-300 dark:text-gray-600 text-xs"></i>
+                </div>
+                <div class="stat-number" id="statBooking">0</div>
+                <div class="flex flex-wrap gap-2 mt-1">
+                    <span class="text-xs text-gray-400 dark:text-gray-500">总单据数</span>
+                </div>
+            </div>
+
+            <!-- 卡片2: 国内提货办单 -->
+            <div class="stat-card" data-tab="tab2" tabindex="0" role="button" aria-label="查看国内提货办单明细">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="stat-label"><i class="fas fa-truck text-[#165DFF] mr-2"></i>国内提货办单</span>
+                    <i class="fas fa-chevron-right text-gray-300 dark:text-gray-600 text-xs"></i>
+                </div>
+                <div class="stat-number" id="statDomestic">0</div>
+                <div class="flex flex-wrap gap-2 mt-1">
+                    <span class="text-xs text-gray-400 dark:text-gray-500">总单据数</span>
+                    <span class="badge green" id="statDomesticPaid">已缴费 0</span>
+                    <span class="badge red" id="statDomesticUnpaid">未交费 0</span>
+                </div>
+            </div>
+
+            <!-- 卡片3: 国际提单 -->
+            <div class="stat-card" data-tab="tab3" tabindex="0" role="button" aria-label="查看国际提单明细">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="stat-label"><i class="fas fa-globe text-[#165DFF] mr-2"></i>国际提单</span>
+                    <i class="fas fa-chevron-right text-gray-300 dark:text-gray-600 text-xs"></i>
+                </div>
+                <div class="stat-number" id="statIntlWaybill">0</div>
+                <div class="flex flex-wrap gap-2 mt-1">
+                    <span class="text-xs text-gray-400 dark:text-gray-500">总单据数</span>
+                </div>
+            </div>
+
+            <!-- 卡片4: 国际提货办单 -->
+            <div class="stat-card" data-tab="tab4" tabindex="0" role="button" aria-label="查看国际提货办单明细">
+                <div class="flex items-center justify-between mb-1">
+                    <span class="stat-label"><i class="fas fa-clipboard-list text-[#165DFF] mr-2"></i>国际提货办单</span>
+                    <i class="fas fa-chevron-right text-gray-300 dark:text-gray-600 text-xs"></i>
+                </div>
+                <div class="stat-number" id="statIntlPickup">0</div>
+                <div class="flex flex-wrap gap-2 mt-1">
+                    <span class="text-xs text-gray-400 dark:text-gray-500">总单据数</span>
+                    <span class="badge green" id="statIntlPickupPaid">已缴费 0</span>
+                    <span class="badge red" id="statIntlPickupUnpaid">未交费 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Tab 切换区 ===== -->
+        <div class="tab-wrapper">
+            <!-- Tab 导航 -->
+            <div class="tab-nav" id="tabNav">
+                <button class="tab-btn active" data-tab="tab1" role="tab" aria-selected="true">
+                    <i class="fas fa-file-alt"></i> 托书录入
+                </button>
+                <button class="tab-btn" data-tab="tab2" role="tab" aria-selected="false">
+                    <i class="fas fa-truck"></i> 国内提货办单
+                </button>
+                <button class="tab-btn" data-tab="tab3" role="tab" aria-selected="false">
+                    <i class="fas fa-globe"></i> 国际提单
+                </button>
+                <button class="tab-btn" data-tab="tab4" role="tab" aria-selected="false">
+                    <i class="fas fa-clipboard-list"></i> 国际提货办单
+                </button>
+            </div>
+
+            <!-- ===== Tab 内容: 托书录入 ===== -->
+            <div class="tab-content active" id="tab1" role="tabpanel">
+                <div class="table-toolbar flex items-center justify-between mb-4 flex-wrap gap-3">
+                    <span class="text-sm text-gray-500 dark:text-gray-400">共 <strong id="tab1Count" class="text-[#0f172a] dark:text-[#f1f5f9]">0</strong> 条记录</span>
+                    <button class="btn-export flex items-center gap-2 px-4 py-1.5 bg-gray-50 dark:bg-[#0f172a] hover:bg-gray-100 dark:hover:bg-[#1e293b] border border-gray-200 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 transition" onclick="handleExport()">
+                        <i class="fas fa-file-excel text-green-600"></i> 导出
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead id="tab1Head">
+                            <tr>
+                                <th class="sortable" data-field="station">货站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="createDate">创建日期 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="awb">运单号 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="agent">操作代理人 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="origin">始发站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="dest">目的站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="flight">航班号/日期 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="goods">品名 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="delivery">交货地点 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="status">状态 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tab1Body"></tbody>
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <span class="total">总票数: <strong id="tab1Total">0</strong></span>
+                    <div class="pagination" id="tab1Pagination"></div>
+                </div>
+            </div>
+
+            <!-- ===== Tab 内容: 国内提货办单 ===== -->
+            <div class="tab-content" id="tab2" role="tabpanel">
+                <div class="table-toolbar flex items-center justify-between mb-4 flex-wrap gap-3">
+                    <span class="text-sm text-gray-500 dark:text-gray-400">共 <strong id="tab2Count" class="text-[#0f172a] dark:text-[#f1f5f9]">0</strong> 条记录</span>
+                    <button class="btn-export flex items-center gap-2 px-4 py-1.5 bg-gray-50 dark:bg-[#0f172a] hover:bg-gray-100 dark:hover:bg-[#1e293b] border border-gray-200 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 transition" onclick="handleExport()">
+                        <i class="fas fa-file-excel text-green-600"></i> 导出
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead id="tab2Head">
+                            <tr>
+                                <th class="sortable" data-field="station">货站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="date">办单日期 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="awb">运单号 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="paid">缴费状态 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="payType">月结/即付 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="consignee">收货人 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="origin">始发站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="dest">目的站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="pcs">件数 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="weight">重量 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="fee">总费用 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tab2Body"></tbody>
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <span class="total">总票数: <strong id="tab2Total">0</strong> &nbsp;|&nbsp; 件数: <strong id="tab2TotalPcs">0</strong> &nbsp;|&nbsp; 重量: <strong id="tab2TotalWgt">0</strong> kg &nbsp;|&nbsp; 总费用: ¥<strong id="tab2TotalFee">0</strong></span>
+                    <div class="pagination" id="tab2Pagination"></div>
+                </div>
+            </div>
+
+            <!-- ===== Tab 内容: 国际提单 ===== -->
+            <div class="tab-content" id="tab3" role="tabpanel">
+                <div class="table-toolbar flex items-center justify-between mb-4 flex-wrap gap-3">
+                    <span class="text-sm text-gray-500 dark:text-gray-400">共 <strong id="tab3Count" class="text-[#0f172a] dark:text-[#f1f5f9]">0</strong> 条记录</span>
+                    <button class="btn-export flex items-center gap-2 px-4 py-1.5 bg-gray-50 dark:bg-[#0f172a] hover:bg-gray-100 dark:hover:bg-[#1e293b] border border-gray-200 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 transition" onclick="handleExport()">
+                        <i class="fas fa-file-excel text-green-600"></i> 导出
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead id="tab3Head">
+                            <tr>
+                                <th class="sortable" data-field="station">货站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="date">提单日期 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="awb">运单号 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="released">放行状态 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="agent">提单代理人 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="holder">提单人姓名 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="idNo">证件号 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="phone">电话 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="pcs">件数 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="weight">重量 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tab3Body"></tbody>
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <span class="total">总票数: <strong id="tab3Total">0</strong> &nbsp;|&nbsp; 件数: <strong id="tab3TotalPcs">0</strong> &nbsp;|&nbsp; 重量: <strong id="tab3TotalWgt">0</strong> kg</span>
+                    <div class="pagination" id="tab3Pagination"></div>
+                </div>
+            </div>
+
+            <!-- ===== Tab 内容: 国际提货办单 ===== -->
+            <div class="tab-content" id="tab4" role="tabpanel">
+                <div class="table-toolbar flex items-center justify-between mb-4 flex-wrap gap-3">
+                    <span class="text-sm text-gray-500 dark:text-gray-400">共 <strong id="tab4Count" class="text-[#0f172a] dark:text-[#f1f5f9]">0</strong> 条记录</span>
+                    <button class="btn-export flex items-center gap-2 px-4 py-1.5 bg-gray-50 dark:bg-[#0f172a] hover:bg-gray-100 dark:hover:bg-[#1e293b] border border-gray-200 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 transition" onclick="handleExport()">
+                        <i class="fas fa-file-excel text-green-600"></i> 导出
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead id="tab4Head">
+                            <tr>
+                                <th class="sortable" data-field="station">货站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="date">办单日期 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="awb">运单号 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="paid">缴费状态 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="payType">月结/即付 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="consignee">收货人 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="origin">始发站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="dest">目的站 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="pcs">件数 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="weight">重量 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                                <th class="sortable" data-field="fee">总费用 <span class="sort-icon"><i class="fas fa-sort"></i></span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tab4Body"></tbody>
+                    </table>
+                </div>
+                <div class="table-footer">
+                    <span class="total">总票数: <strong id="tab4Total">0</strong> &nbsp;|&nbsp; 件数: <strong id="tab4TotalPcs">0</strong> &nbsp;|&nbsp; 重量: <strong id="tab4TotalWgt">0</strong> kg &nbsp;|&nbsp; 总费用: ¥<strong id="tab4TotalFee">0</strong></span>
+                    <div class="pagination" id="tab4Pagination"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        //  1. 数据生成 & 状态管理
+        // ================================================================
+
+        // 城市三字码映射
+        const stationMap = {
+            '国货航重庆货站': 'CKG',
+            '国货航成都双流货站': 'CTU',
+            '国货航杭州货站': 'HGH',
+            '国货航北京货站': 'PEK',
+            '国货航成都天府货站': 'TFU',
+            '国货航天津货站': 'TSN'
+        };
+
+        const agentList = ['JPW', 'PEK2056', 'PEK2AS', 'PEK2WS', 'PEK3US', 'PEK3UX', 'PEK6101', 'PEK6102'];
+        const statusList = ['待审核', '退回', '审核不通过'];
+        const deliveryList = ['主库', '拼装库', '代理人入主库'];
+        const goodsList = ['电子元件', '机械设备', '纺织品', '化工原料', '食品饮料', '医疗器材', '汽车配件', '家具'];
+        const consigneeList = ['顺丰速运', '圆通物流', '中通快递', '京东物流', '韵达货运', '德邦快递', '中航物流', '中外运', '华贸'];
+        const holderList = ['王建国', '李丽', '张强', '刘洋', '陈明', '赵磊', '孙梅', '周强'];
+
+        function randomItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        function randomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+        function randomFloat(min, max, dec = 0) {
+            return Number((Math.random() * (max - min) + min).toFixed(dec));
+        }
+
+        function padNum(n, len = 9) { return String(n).padStart(len, '0'); }
+
+        function generateAWB() { return '999-' + padNum(randomInt(100000000, 999999999)); }
+
+        function randomDate(start, end) {
+            const d = new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+            return d.toISOString().slice(0, 10);
+        }
+
+        // 生成完整数据集 (每个模块 20~30 条，用于演示分页)
+        function generateFullData() {
+            const now = new Date();
+            const past = new Date(now);
+            past.setDate(now.getDate() - 15);
+
+            const stations = Object.keys(stationMap);
+            const count = randomInt(22, 28);
+
+            const bookings = [],
+                domestic = [],
+                waybills = [],
+                intlPickups = [];
+
+            for (let i = 0; i < count; i++) {
+                const st = randomItem(stations);
+                const date = randomDate(past, now);
+                const awb = generateAWB();
+                const origin = randomItem(stations);
+                let dest = randomItem(stations);
+                while (dest === origin) dest = randomItem(stations);
+                const agent = randomItem(agentList);
+                const codeOrigin = stationMap[origin] || 'PVG';
+                const codeDest = stationMap[dest] || 'CAN';
+
+                // 托书录入
+                bookings.push({
+                    station: st,
+                    createDate: date,
+                    awb: awb,
+                    agent: agent,
+                    origin: codeOrigin,
+                    dest: codeDest,
+                    flight: randomItem(['CA1234', 'MU5678', 'CZ9012', 'FM3456']) + '/' + date,
+                    goods: randomItem(goodsList),
+                    delivery: randomItem(deliveryList),
+                    status: randomItem(statusList),
+                    pcs: randomInt(1, 25),
+                    weight: randomFloat(10, 600, 1)
+                });
+
+                // 国内提货办单
+                domestic.push({
+                    station: st,
+                    date: date,
+                    awb: awb,
+                    paid: Math.random() > 0.3 ? '已缴费' : '未交费',
+                    payType: randomItem(['月结', '即付']),
+                    consignee: randomItem(consigneeList),
+                    origin: codeOrigin,
+                    dest: codeDest,
+                    pcs: randomInt(1, 30),
+                    weight: randomFloat(10, 800, 1),
+                    fee: randomFloat(80, 2500, 0)
+                });
+
+                // 国际提单
+                waybills.push({
+                    station: st,
+                    date: date,
+                    awb: awb,
+                    released: Math.random() > 0.2 ? '已放行' : '未放行',
+                    agent: agent,
+                    holder: randomItem(holderList),
+                    idNo: '3101' + padNum(randomInt(100000, 999999), 6),
+                    phone: '138' + padNum(randomInt(100000, 999999), 6),
+                    pcs: randomInt(1, 35),
+                    weight: randomFloat(20, 1000, 1)
+                });
+
+                // 国际提货办单
+                intlPickups.push({
+                    station: st,
+                    date: date,
+                    awb: awb,
+                    paid: Math.random() > 0.25 ? '已缴费' : '未交费',
+                    payType: randomItem(['月结', '即付']),
+                    consignee: randomItem(consigneeList),
+                    origin: codeOrigin,
+                    dest: codeDest,
+                    pcs: randomInt(1, 28),
+                    weight: randomFloat(15, 700, 1),
+                    fee: randomFloat(100, 3000, 0)
+                });
+            }
+
+            return { bookings, domestic, waybills, intlPickups };
+        }
+
+        // ================================================================
+        //  2. 全局状态
+        // ================================================================
+
+        let allData = generateFullData();
+        let currentTab = 'tab1';
+        let sortState = { field: null, asc: true };
+        let paginationState = { page: 1, pageSize: 10 };
+        let selectedRow = null;
+        let isDark = false;
+
+        // ================================================================
+        //  3. 筛选逻辑
+        // ================================================================
+
+        function getFilters() {
+            return {
+                start: document.getElementById('startDate').value,
+                end: document.getElementById('endDate').value,
+                station: document.getElementById('station').value,
+                direction: document.getElementById('direction').value,
+                payment: document.getElementById('paymentType').value,
+            };
+        }
+
+        function filterData(data, filters) {
+            return data.filter(item => {
+                const d = item.date || item.createDate || '';
+                if (d && (d < filters.start || d > filters.end)) return false;
+                if (filters.station !== '全部' && item.station !== filters.station) return false;
+                if (filters.direction !== '全部') {
+                    const code = stationMap[item.station] || '';
+                    const isOut = item.origin === code;
+                    if (filters.direction === '进港' && isOut) return false;
+                    if (filters.direction === '出港' && !isOut) return false;
+                }
+                if (item.payType && filters.payment !== '全部' && item.payType !== filters.payment) return false;
+                return true;
+            });
+        }
+
+        // ================================================================
+        //  4. 排序
+        // ================================================================
+
+        function sortData(data, field, asc) {
+            if (!field) return data;
+            const sorted = [...data];
+            sorted.sort((a, b) => {
+                let va = a[field] ?? '';
+                let vb = b[field] ?? '';
+                // 数值排序
+                if (field === 'pcs' || field === 'weight' || field === 'fee') {
+                    va = parseFloat(va) || 0;
+                    vb = parseFloat(vb) || 0;
+                    return asc ? va - vb : vb - va;
+                }
+                // 日期排序
+                if (field === 'date' || field === 'createDate') {
+                    return asc ? va.localeCompare(vb) : vb.localeCompare(va);
+                }
+                // 字符串排序
+                return asc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+            });
+            return sorted;
+        }
+
+        // ================================================================
+        //  5. 渲染函数
+        // ================================================================
+
+        function renderTable(tabId, data, fields, fieldMap) {
+            const filters = getFilters();
+            let filtered = filterData(data, filters);
+
+            // 排序
+            if (sortState.field && fields.includes(sortState.field)) {
+                filtered = sortData(filtered, sortState.field, sortState.asc);
+            }
+
+            const total = filtered.length;
+            const pageSize = paginationState.pageSize;
+            const page = paginationState.page;
+            const start = (page - 1) * pageSize;
+            const end = Math.min(start + pageSize, total);
+            const pageData = filtered.slice(start, end);
+
+            const tbody = document.getElementById(tabId + 'Body');
+            const countEl = document.getElementById(tabId + 'Count');
+            const totalEl = document.getElementById(tabId + 'Total');
+
+            // 骨架屏（快速闪烁）
+            if (pageData.length === 0) {
+                tbody.innerHTML =
+                    `<tr><td colspan="${fields.length}"><div class="empty-state"><i class="fas fa-inbox"></i><p>暂无匹配数据</p></div></td></tr>`;
+            } else {
+                tbody.innerHTML = pageData.map((item, idx) => {
+                    const rowIdx = start + idx;
+                    const selected = selectedRow === rowIdx && currentTab === tabId;
+                    return `<tr data-index="${rowIdx}" data-tab="${tabId}" class="${selected ? 'selected' : ''}" tabindex="0" role="button" aria-label="查看单据详情">
+                        ${fields.map(f => {
+                            let val = item[f] ?? '-';
+                            if (f === 'paid' || f === 'released') {
+                                const isPaid = val === '已缴费' || val === '已放行';
+                                const cls = isPaid ? 'green' : 'red';
+                                return `<td><span class="status-tag ${cls}">${val}</span></td>`;
+                            }
+                            if (f === 'status') {
+                                const cls = val === '待审核' ? 'red' : val === '退回' ? 'yellow' : val === '审核不通过' ? 'gray' : 'blue';
+                                return `<td><span class="status-tag ${cls}">${val}</span></td>`;
+                            }
+                            if (f === 'fee' && val !== '-') {
+                                return `<td>¥${val}</td>`;
+                            }
+                            return `<td>${val}</td>`;
+                        }).join('')}
+                    </tr>`;
+                }).join('');
+            }
+
+            countEl.textContent = total;
+            totalEl.textContent = total;
+
+            // 汇总统计 (针对国内/国际提货)
+            if (tabId === 'tab2' || tabId === 'tab4') {
+                const pcsEl = document.getElementById(tabId + 'TotalPcs');
+                const wgtEl = document.getElementById(tabId + 'TotalWgt');
+                const feeEl = document.getElementById(tabId + 'TotalFee');
+                const pcsSum = filtered.reduce((s, i) => s + (i.pcs || 0), 0);
+                const wgtSum = filtered.reduce((s, i) => s + (i.weight || 0), 0);
+                const feeSum = filtered.reduce((s, i) => s + (i.fee || 0), 0);
+                pcsEl.textContent = pcsSum;
+                wgtEl.textContent = wgtSum.toFixed(1);
+                feeEl.textContent = feeSum.toFixed(0);
+            }
+
+            // 国际提单汇总
+            if (tabId === 'tab3') {
+                const pcsEl = document.getElementById(tabId + 'TotalPcs');
+                const wgtEl = document.getElementById(tabId + 'TotalWgt');
+                const pcsSum = filtered.reduce((s, i) => s + (i.pcs || 0), 0);
+                const wgtSum = filtered.reduce((s, i) => s + (i.weight || 0), 0);
+                pcsEl.textContent = pcsSum;
+                wgtEl.textContent = wgtSum.toFixed(1);
+            }
+
+            // 分页
+            renderPagination(tabId, total);
+
+            // 绑定行点击事件
+            tbody.querySelectorAll('tr[data-index]').forEach(tr => {
+                tr.addEventListener('click', function() {
+                    const idx = parseInt(this.dataset.index);
+                    const tab = this.dataset.tab;
+                    if (tab === currentTab) {
+                        // 取消之前的高亮
+                        tbody.querySelectorAll('tr.selected').forEach(el => el.classList.remove('selected'));
+                        this.classList.add('selected');
+                        selectedRow = idx;
+                        // 显示详情弹窗
+                        const rowData = filtered[idx];
+                        if (rowData) showDetail(rowData, tab);
+                    }
+                });
+                // 键盘支持
+                tr.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.click();
+                    }
+                });
+            });
+
+            // 更新表头排序样式
+            document.querySelectorAll(`#${tabId}Head .sortable`).forEach(th => {
+                const field = th.dataset.field;
+                th.classList.toggle('sorted', field === sortState.field);
+                const icon = th.querySelector('.sort-icon i');
+                if (icon) {
+                    if (field === sortState.field) {
+                        icon.className = sortState.asc ? 'fas fa-sort-up' : 'fas fa-sort-down';
+                    } else {
+                        icon.className = 'fas fa-sort';
+                    }
+                }
+            });
+
+            return filtered;
+        }
+
+        // ================================================================
+        //  6. 分页渲染
+        // ================================================================
+
+        function renderPagination(tabId, total) {
+            const container = document.getElementById(tabId + 'Pagination');
+            const pageSize = paginationState.pageSize;
+            const current = paginationState.page;
+            const totalPages = Math.ceil(total / pageSize) || 1;
+
+            if (total <= pageSize) {
+                container.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            // 上一页
+            html +=
+                `<button class="pagination-btn" data-page="${current - 1}" ${current <= 1 ? 'disabled' : ''}><i class="fas fa-chevron-left"></i></button>`;
+
+            const range = [];
+            const maxShow = 5;
+            let startPage = Math.max(1, current - 2);
+            let endPage = Math.min(totalPages, current + 2);
+            if (endPage - startPage < maxShow - 1) {
+                if (startPage === 1) endPage = Math.min(totalPages, startPage + maxShow - 1);
+                else startPage = Math.max(1, endPage - maxShow + 1);
+            }
+            for (let i = startPage; i <= endPage; i++) {
+                html +=
+                    `<button class="pagination-btn ${i === current ? 'active' : ''}" data-page="${i}">${i}</button>`;
+            }
+
+            // 下一页
+            html +=
+                `<button class="pagination-btn" data-page="${current + 1}" ${current >= totalPages ? 'disabled' : ''}><i class="fas fa-chevron-right"></i></button>`;
+
+            container.innerHTML = html;
+
+            container.querySelectorAll('.pagination-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const page = parseInt(this.dataset.page);
+                    if (!isNaN(page) && page >= 1 && page <= totalPages) {
+                        paginationState.page = page;
+                        refreshCurrentTab();
+                    }
+                });
+            });
+        }
+
+        // ================================================================
+        //  7. 更新统计卡片
+        // ================================================================
+
+        function updateStats() {
+            const filters = getFilters();
+            const b = filterData(allData.bookings, filters);
+            const d = filterData(allData.domestic, filters);
+            const w = filterData(allData.waybills, filters);
+            const ip = filterData(allData.intlPickups, filters);
+
+            // 托书录入
+            animateNumber('statBooking', b.length);
+            // 国内提货
+            animateNumber('statDomestic', d.length);
+            const paidD = d.filter(i => i.paid === '已缴费').length;
+            const unpaidD = d.filter(i => i.paid === '未交费').length;
+            document.getElementById('statDomesticPaid').textContent = '已缴费 ' + paidD;
+            document.getElementById('statDomesticUnpaid').textContent = '未交费 ' + unpaidD;
+            // 国际提单
+            animateNumber('statIntlWaybill', w.length);
+            // 国际提货
+            animateNumber('statIntlPickup', ip.length);
+            const paidIp = ip.filter(i => i.paid === '已缴费').length;
+            const unpaidIp = ip.filter(i => i.paid === '未交费').length;
+            document.getElementById('statIntlPickupPaid').textContent = '已缴费 ' + paidIp;
+            document.getElementById('statIntlPickupUnpaid').textContent = '未交费 ' + unpaidIp;
+        }
+
+        function animateNumber(elId, target) {
+            const el = document.getElementById(elId);
+            const current = parseInt(el.textContent) || 0;
+            if (current === target) {
+                el.textContent = target;
+                return;
+            }
+            // 简单过渡动画
+            el.style.transition = 'all 0.3s ease';
+            el.textContent = target;
+            el.style.transform = 'scale(1.08)';
+            setTimeout(() => { el.style.transform = 'scale(1)'; }, 200);
+        }
+
+        // ================================================================
+        //  8. 刷新当前 Tab
+        // ================================================================
+
+        function refreshCurrentTab() {
+            const tab = currentTab;
+            let data, fields, fieldMap;
+            if (tab === 'tab1') {
+                data = allData.bookings;
+                fields = ['station', 'createDate', 'awb', 'agent', 'origin', 'dest', 'flight', 'goods', 'delivery', 'status'];
+            } else if (tab === 'tab2') {
+                data = allData.domestic;
+                fields = ['station', 'date', 'awb', 'paid', 'payType', 'consignee', 'origin', 'dest', 'pcs', 'weight',
+                'fee'];
+            } else if (tab === 'tab3') {
+                data = allData.waybills;
+                fields = ['station', 'date', 'awb', 'released', 'agent', 'holder', 'idNo', 'phone', 'pcs', 'weight'];
+            } else {
+                data = allData.intlPickups;
+                fields = ['station', 'date', 'awb', 'paid', 'payType', 'consignee', 'origin', 'dest', 'pcs', 'weight',
+                'fee'];
+            }
+            renderTable(tab, data, fields);
+            updateStats();
+            // 更新更新时间
+            document.getElementById('updateTime').textContent = new Date().toLocaleString('zh-CN', { hour12: false });
+        }
+
+        // ================================================================
+        //  9. 整体刷新
+        // ================================================================
+
+        function refreshData() {
+            // 显示骨架效果 (快速)
+            showSkeleton();
+            // 模拟数据刷新
+            allData = generateFullData();
+            paginationState.page = 1;
+            selectedRow = null;
+            setTimeout(() => {
+                refreshCurrentTab();
+                showToast('数据已更新', 'success');
+            }, 400);
+        }
+
+        function showSkeleton() {
+            const tab = currentTab;
+            const tbody = document.getElementById(tab + 'Body');
+            const fields = tab === 'tab1' ? 10 : tab === 'tab3' ? 10 : 11;
+            let rows = '';
+            for (let i = 0; i < 5; i++) {
+                rows += `<tr class="skeleton-row">`;
+                for (let j = 0; j < fields; j++) {
+                    rows += `<td><div class="skeleton-cell skeleton"></div></td>`;
+                }
+                rows += `</tr>`;
+            }
+            tbody.innerHTML = rows;
+        }
+
+        // ================================================================
+        //  10. 排序处理
+        // ================================================================
+
+        document.addEventListener('click', function(e) {
+            const th = e.target.closest('.sortable');
+            if (!th) return;
+            const field = th.dataset.field;
+            const tab = currentTab;
+            if (sortState.field === field) {
+                sortState.asc = !sortState.asc;
+            } else {
+                sortState.field = field;
+                sortState.asc = true;
+            }
+            paginationState.page = 1;
+            refreshCurrentTab();
+        });
+
+        // ================================================================
+        //  11. Tab 切换
+        // ================================================================
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const tabId = this.dataset.tab;
+                if (tabId === currentTab) return;
+                // 切换标签页
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+                currentTab = tabId;
+                paginationState.page = 1;
+                selectedRow = null;
+                sortState.field = null;
+                sortState.asc = true;
+                refreshCurrentTab();
+            });
+        });
+
+        // ================================================================
+        //  12. 卡片点击跳转
+        // ================================================================
+
+        document.querySelectorAll('.stat-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const tabId = this.dataset.tab;
+                if (!tabId) return;
+                // 模拟点击对应的 tab 按钮
+                const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+                if (btn) btn.click();
+                // 滚动到表格区
+                document.querySelector('.tab-wrapper').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+            // 键盘支持
+            card.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.click();
+                }
+            });
+        });
+
+        // ================================================================
+        //  13. 导出模拟
+        // ================================================================
+
+        function handleExport() {
+            showToast('正在导出 Excel...', 'success');
+            setTimeout(() => {
+                showToast('导出成功！文件已生成', 'success');
+            }, 1200);
+        }
+
+        // ================================================================
+        //  14. 详情弹窗
+        // ================================================================
+
+        function showDetail(rowData, tab) {
+            const modal = document.getElementById('detailModal');
+            const body = document.getElementById('modalBody');
+            const title = document.getElementById('modalTitle');
+
+            const tabName = {
+                'tab1': '托书录入',
+                'tab2': '国内提货办单',
+                'tab3': '国际提单',
+                'tab4': '国际提货办单'
+            } [tab] || '单据';
+
+            title.innerHTML = `<i class="fas fa-info-circle text-[#165DFF] mr-2"></i>${tabName} · 详情`;
+
+            let html = '';
+            for (const [key, val] of Object.entries(rowData)) {
+                const label = key.charAt(0).toUpperCase() + key.slice(1);
+                let displayVal = val ?? '-';
+                if (key === 'fee' && typeof val === 'number') displayVal = '¥' + val;
+                if (key === 'paid' || key === 'released') {
+                    const cls = val === '已缴费' || val === '已放行' ? 'green' : 'red';
+                    displayVal = `<span class="status-tag ${cls}">${val}</span>`;
+                }
+                if (key === 'status') {
+                    const cls = val === '待审核' ? 'red' : val === '退回' ? 'yellow' : val === '审核不通过' ? 'gray' : 'blue';
+                    displayVal = `<span class="status-tag ${cls}">${val}</span>`;
+                }
+                html +=
+                    `<div class="detail-row"><span class="label">${label}</span><span class="value">${displayVal}</span></div>`;
+            }
+            body.innerHTML = html;
+            modal.classList.add('open');
+            // 键盘关闭
+            setTimeout(() => {
+                modal.querySelector('.close-btn').focus();
+            }, 100);
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('open');
+        }
+
+        // 点击外部关闭
+        document.getElementById('detailModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // ESC 关闭
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ================================================================
+        //  15. Toast
+        // ================================================================
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-times-circle' : 'fa-info-circle';
+            const color = type === 'success' ? 'text-green-500' : type === 'error' ? 'text-red-500' : 'text-blue-500';
+            toast.innerHTML =
+                `<i class="fas ${icon} toast-icon ${color}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => { toast.remove(); }, 300);
+            }, 2500);
+        }
+
+        // ================================================================
+        //  16. 暗黑模式
+        // ================================================================
+
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            isDark = !isDark;
+            document.documentElement.classList.toggle('dark', isDark);
+            const icon = document.getElementById('themeIcon');
+            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon';
+            showToast(isDark ? '已切换至深色模式' : '已切换至浅色模式', 'success');
+        });
+
+        // ================================================================
+        //  17. 键盘导航 (Tab 切换)
+        // ================================================================
+
+        document.querySelectorAll('.tab-btn, .stat-card, .btn-search, .btn-export, .pagination-btn').forEach(el => {
+            el.setAttribute('tabindex', '0');
+        });
+
+        // ================================================================
+        //  18. 初始化
+        // ================================================================
+
+        refreshCurrentTab();
+
+        // 监听筛选器 Enter 键
+        document.querySelectorAll('.filter-bar input, .filter-bar select').forEach(el => {
+            el.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') refreshData();
+            });
+            el.addEventListener('change', function() {
+                // 自动刷新（但不触发骨架，避免频繁请求）
+                clearTimeout(this._changeTimer);
+                this._changeTimer = setTimeout(() => {
+                    paginationState.page = 1;
+                    selectedRow = null;
+                    refreshCurrentTab();
+                }, 300);
+            });
+        });
+
+        // ================================================================
+        //  19. 窗口自适应: 重置分页
+        // ================================================================
+
+        window.addEventListener('resize', function() {
+            // 响应式调整分页大小
+            const width = window.innerWidth;
+            paginationState.pageSize = width < 768 ? 6 : 10;
+            refreshCurrentTab();
+        });
+
+        // 初始设置
+        paginationState.pageSize = window.innerWidth < 768 ? 6 : 10;
+
+        console.log('✅ 航空货运自助终端业务统计管理页面已启动');
+        console.log('📊 数据量: 托书录入', allData.bookings.length, '国内提货', allData.domestic.length, '国际提单', allData
+            .waybills.length, '国际提货', allData.intlPickups.length);
+    </script>
+
+</body>
+</html>
